@@ -1,39 +1,35 @@
+
 import app from "./app.js";
 import { connect, disconnect } from "./db.js";
 
-//connects to database via prisma
-connect();
+// connect to the database
+await connect();
 
-// the vite dev server forwards /api requests to this port (3001)
-const PORT = 3001;
+// use Render's assigned port or 3001 locally
+const PORT = Number(process.env.PORT || 3001);
 
-const server = app.listen(PORT, () => {
-  console.log(`API running on http://localhost:${PORT}`);
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
 });
 
-//all of these below will shutdown the server and end connection with database without having any memory leaks
-
-//unhandled promise rejection
 process.on("unhandledRejection", (err) => {
-  console.error("Unhandled Rejection: ", err);
+  console.error("Unhandled Rejection:", err);
   server.close(async () => {
     await disconnect();
     process.exit(1);
-  })
+  });
 });
 
-//uncaught exceptions
 process.on("uncaughtException", async (err) => {
-  console.error("Uncaught Exception: ", err);
+  console.error("Uncaught Exception:", err);
   await disconnect();
   process.exit(1);
 });
 
-//shutdown
 process.on("SIGTERM", async () => {
   console.log("Shutting down server...");
   server.close(async () => {
     await disconnect();
     process.exit(0);
-  })
+  });
 });
