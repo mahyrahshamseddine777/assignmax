@@ -5,3 +5,4 @@ dist
 /generated/prisma
 server/dev.db
 server/.env.example
+.vitest/

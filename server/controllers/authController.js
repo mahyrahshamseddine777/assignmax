@@ -34,11 +34,11 @@ export const login = async (req, res) => {
 
   //check if the user exists
   const user = await prisma.users.findUnique({
-    where: { username: username },
+    where: { username: username.trim() },
   });
 
   // check to if the passsword is valid
-  if (!user || !bcrypt.compare(password, user.password)) {
+  if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ error: "Invalid username or password" });
   }
 
