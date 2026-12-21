@@ -44,7 +44,10 @@ export const getAssignment = async (req, res) => {
             id: Number(id),
           },
     });
-    res.status(200).json(assignment);
+    if (!assignment) {
+          return res.status(404).json({error: "Assignment not found", });
+    }
+    return res.status(200).json(assignment);
   } catch (err) {
     console.error("Error: ", err);
     res.status(500).json({ error: err.message });

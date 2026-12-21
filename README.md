@@ -1,4 +1,4 @@
-# AssignMax (Milestone 3)
+# AssignMax
 
 CSC3050 Web Programming — Mahyrah Shamseddine and Derrich Tawiah
 
