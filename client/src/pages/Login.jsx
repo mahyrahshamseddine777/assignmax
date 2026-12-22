@@ -5,6 +5,7 @@ import { useUser } from "../context/AuthContext";
 export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const { getUser } = useUser();
   const navigate = useNavigate();
 
@@ -22,19 +23,24 @@ export default function Login() {
     });
 
     setError("");
+    setSuccess("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
 
     if (loading) return;
 
+    setError("");
+    setSuccess("");
+
+    // Validate username
     if (form.username.trim() === "") {
       setError("Username cannot be empty");
       return;
     }
 
+    // Validate password
     if (form.password.trim() === "") {
       setError("Password cannot be empty");
       return;
@@ -57,6 +63,7 @@ export default function Login() {
 
       const data = await res.json().catch(() => null);
 
+      // Display unsuccessful login message
       if (!res.ok) {
         setError(
             typeof data?.error === "string"
@@ -66,12 +73,19 @@ export default function Login() {
         return;
       }
 
+      // Display successful login message
+      setSuccess("Login successful!");
+
+      // Retrieve authenticated user information
       await getUser();
+
+      // Redirect after successful authentication
       navigate("/dashboard");
 
     } catch (err) {
       console.error("Error: ", err);
       setError("Unable to connect to the server. Please try again.");
+      setSuccess("");
 
     } finally {
       setLoading(false);
@@ -81,6 +95,21 @@ export default function Login() {
   return (
       <div className="flex center">
         <div className="w-full max-w-md">
+
+          {/* Error message */}
+          {error && (
+              <div className="error message" role="alert">
+                <div className="text-sm">{error}</div>
+              </div>
+          )}
+
+          {/* Success message */}
+          {!error && success && (
+              <div className="success message" role="status">
+                <div className="text-sm">{success}</div>
+              </div>
+          )}
+
           <div className="card p-3">
 
             <h3>Login</h3>
@@ -95,6 +124,7 @@ export default function Login() {
                   onChange={handleFormChange}
                   type="text"
                   autoComplete="username"
+                  aria-label="Username"
               />
 
               <input
@@ -105,24 +135,8 @@ export default function Login() {
                   onChange={handleFormChange}
                   type="password"
                   autoComplete="current-password"
+                  aria-label="Password"
               />
-
-              {error && (
-                  <div
-                      role="alert"
-                      className="mb-1"
-                      style={{
-                        backgroundColor: "#f8d7da",
-                        color: "#842029",
-                        border: "1px solid #f5c2c7",
-                        borderRadius: "5px",
-                        padding: "10px",
-                        fontSize: "14px"
-                      }}
-                  >
-                    {error}
-                  </div>
-              )}
 
               <div className="mb-1 flex align-center">
                 <input id="remember" type="checkbox" />
@@ -147,6 +161,7 @@ export default function Login() {
               <button
                   type="button"
                   className="btn-full social-btn-google mt-1"
+                  aria-label="Continue with Google"
               >
                 <i className="fa-brands fa-google"></i>
               </button>

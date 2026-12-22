@@ -1,32 +1,42 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/AuthContext.jsx";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const { getUser } = useUser();
   const navigate = useNavigate();
+
   const [form, setForm] = useState({
     username: "",
     email: "",
     password: "",
-    confirm: "",
+    confirm: ""
   });
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
+
     setForm({
       ...form,
-      [name]: value,
-    })
-  }
+      [name]: value
+    });
+
+    setError("");
+    setSuccess("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
+    setError("");
+    setSuccess("");
+
+    // Validate registration fields
     if (form.username.trim() === "") {
       setError("Username cannot be empty");
       return;
@@ -42,6 +52,11 @@ export default function Register() {
       return;
     }
 
+    if (form.password.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+
     if (form.confirm.trim() === "") {
       setError("Confirm password cannot be empty");
       return;
@@ -53,68 +68,155 @@ export default function Register() {
     }
 
     setLoading(true);
+
     try {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "application/json"
         },
-        body: JSON.stringify({ username: form.username, email: form.email, password: form.password }),
+        credentials: "include",
+        body: JSON.stringify({
+          username: form.username,
+          email: form.email,
+          password: form.password
+        })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
+      // Display registration errors
       if (!res.ok) {
         setError(
-            data.error?.message ||
-            data.error ||
-            "Registration failed"
+            typeof data?.error?.message === "string"
+                ? data.error.message
+                : typeof data?.error === "string"
+                    ? data.error
+                    : "Registration failed. Please try again."
         );
         return;
       }
 
-      setSuccess(data.success);
+      // Display successful registration
+      setSuccess(
+          typeof data?.success === "string"
+              ? data.success
+              : "Registration successful!"
+      );
+
       await getUser();
       navigate("/dashboard");
 
     } catch (err) {
       console.error("Error: ", err);
-      setError("Unable to register. Please try again.");
+      setError("Unable to connect to the server. Please try again.");
+      setSuccess("");
+
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <>
-      <div className="flex mx-auto">
+      <div className="flex center">
         <div className="w-full max-w-md">
+
+          {/* Error message */}
           {error && (
-            <div className="error message" role="alert">
-              <div className="text-sm">{error}</div>
-            </div>
-            ) || success && (
-              <>
-                <div className="success message" role="alert">
-                  <div className="text-sm">{success}</div>
-                </div>
-              </>
+              <div className="error message" role="alert">
+                <div className="text-sm">{error}</div>
+              </div>
           )}
-        <div className="card p-3">
-          <h3>Register</h3>
-          <input className="form-control mb-1" placeholder="Username" name="username" value={ form.username } onChange={handleFormChange} type="text" />
-          <input className="form-control mb-1" placeholder="E-mail" name="email" value={ form.email } onChange={handleFormChange} type="email" />
-          <input className="form-control mb-1" placeholder="Password" name="password" value={ form.password } onChange={handleFormChange} type="password" />
-          <input className="form-control mb-1" placeholder="Confirm password" name="confirm" value={ form.confirm } onChange={handleFormChange} type="password" />
-          <button onClick={ handleSubmit } className="btn-full">{loading ? "Registering..." : "Register"}</button>
-          <small className="text-xs">By registering you agree with out <Link to="">Terms of Service</Link> & <Link to="">Privacy Policy</Link></small>
-          <div className="b-t-1 mt-1">
-          <label className="flex center mt-1"> Or continue with</label>
-            <button className="btn-full social-btn-google mt-1"><i className="fa-brands fa-google"></i></button>
+
+          {/* Success message */}
+          {!error && success && (
+              <div className="success message" role="status">
+                <div className="text-sm">{success}</div>
+              </div>
+          )}
+
+          <div className="card p-3">
+
+            <h3>Register</h3>
+
+            <form onSubmit={handleSubmit}>
+
+              <input
+                  className="form-control mb-1"
+                  placeholder="Username"
+                  name="username"
+                  value={form.username}
+                  onChange={handleFormChange}
+                  type="text"
+                  autoComplete="username"
+                  aria-label="Username"
+              />
+
+              <input
+                  className="form-control mb-1"
+                  placeholder="E-mail"
+                  name="email"
+                  value={form.email}
+                  onChange={handleFormChange}
+                  type="email"
+                  autoComplete="email"
+                  aria-label="E-mail"
+              />
+
+              <input
+                  className="form-control mb-1"
+                  placeholder="Password"
+                  name="password"
+                  value={form.password}
+                  onChange={handleFormChange}
+                  type="password"
+                  autoComplete="new-password"
+                  aria-label="Password"
+              />
+
+              <input
+                  className="form-control mb-1"
+                  placeholder="Confirm password"
+                  name="confirm"
+                  value={form.confirm}
+                  onChange={handleFormChange}
+                  type="password"
+                  autoComplete="new-password"
+                  aria-label="Confirm password"
+              />
+
+              <button
+                  type="submit"
+                  className="btn-full"
+                  disabled={loading}
+              >
+                {loading ? "Registering..." : "Register"}
+              </button>
+
+            </form>
+
+            <small className="text-xs">
+              By registering you agree with our{" "}
+              <Link to="">Terms of Service</Link> &{" "}
+              <Link to="">Privacy Policy</Link>
+            </small>
+
+            <div className="b-t-1 mt-1">
+              <label className="flex center mt-1">
+                Or continue with
+              </label>
+
+              <button
+                  type="button"
+                  className="btn-full social-btn-google mt-1"
+                  aria-label="Continue with Google"
+              >
+                <i className="fa-brands fa-google"></i>
+              </button>
+            </div>
+
           </div>
         </div>
-        </div>
       </div>
-    </>
   );
 }
