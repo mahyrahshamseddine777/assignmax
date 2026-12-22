@@ -2,8 +2,8 @@ import { prisma } from "../db.js";
 
 export const addFolder = async (req, res) => {
   const { user_id, title, description } = req.body;
-  if (typeof title !== "string" || !title.trim() || title < 5) {
-    return res.status(400).json({ error: "Title doesn't match requirements" });
+  if (typeof title !== "string" || title.trim().length < 5) {
+    return res.status(400).json({ error: "Title doesn't meet requirements" });
   }
 
   try {
@@ -12,7 +12,7 @@ export const addFolder = async (req, res) => {
             user_id: user_id, title: title.trim(), description: description
           },
     });
-    res.status(201).json({ success: "Folder has been added!" });
+    res.status(201).json({ success: "Folder has been added" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
