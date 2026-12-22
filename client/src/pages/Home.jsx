@@ -1,3 +1,4 @@
+import { useState } from "react";
 import UpcomingDueDates from "../components/UpcomingDueDates.jsx";
 import { Link } from "react-router-dom";
 import { useUser } from "../context/AuthContext.jsx";
@@ -6,6 +7,7 @@ import FolderList from "../components/FolderList.jsx";
 
 export default function Home() {
   const { user } = useUser();
+  const [filter, setFilter] = useState("ALL");
   return (
     <>
       <div className="p-2">
@@ -35,7 +37,7 @@ export default function Home() {
                     <i className="fa-solid fa-filter select-icon"></i>
                     <select
                       id="filter"
-                      value=""
+                      value={filter}
                       onChange={(event) => setFilter(event.target.value)}
                       aria-label="Filter"
                     >
@@ -47,7 +49,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                    <AssignmentList />
+                <AssignmentList filter={filter} />
 
             </div>
           </div>

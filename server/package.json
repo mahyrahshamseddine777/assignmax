@@ -15,7 +15,9 @@
     "db:reset": "node scripts/reset-db.js",
     "dev": "node --watch --import tsx index.js",
     "test": "vitest run",
-    "seed:register": "node prisma/seed.js"
+    "seed:register": "node prisma/seed.js",
+    "test:e2e": "npm --prefix ../client run build && playwright test",
+    "e2e:serve": "prisma migrate deploy --config prisma7.config.ts && npm start"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
@@ -29,6 +31,7 @@
     "tsx": "^4.23.16"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",
     "prisma": "^7.10.1",
